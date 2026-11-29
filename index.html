@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Tools</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2ff;
+  text-align: center;
+  padding: 30px 15px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 4px 20px #0001;
+}
+h1 { color: #2563eb; }
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+input { border: 1px solid #ccc; }
+button {
+  border: 0;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+video {
+  width: 100%;
+  margin-top: 15px;
+}
+.note { color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>VIDEO TOOLS</h1>
+  <p>अपने वीडियो का लिंक डालें</p>
+  <input type="url" id="videoLink"
+  placeholder="वीडियो का सीधा लिंक डालें">
+  <button onclick="showVideo()">Check Video</button>
+  <div id="result"></div>
+  <p class="note">
+    केवल अपने या अनुमति प्राप्त वीडियो इस्तेमाल करें।
+  </p>
+</div>
+
+<script>
+function showVideo() {
+  const link = document.getElementById("videoLink").value.trim();
+  const result = document.getElementById("result");
+
+  if (!link.startsWith("https://")) {
+    result.textContent = "कृपया सही HTTPS लिंक डालें।";
+    return;
+  }
+
+  result.innerHTML = "";
+
+  const video = document.createElement("video");
+  video.controls = true;
+  video.src = link;
+
+  const download = document.createElement("a");
+  download.href = link;
+  download.download = "my-video";
+  download.textContent = "Download My Video";
+  download.style.display = "block";
+  download.style.marginTop = "15px";
+
+  result.append(video, download);
+}
+</script>
+</body>
+</html>
