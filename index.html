@@ -3,43 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Devendra Video Tools</title>
+
+<title>Devendra Video Tools | MP3 MP4 Converter</title>
+<meta name="description" content="Devendra Video Tools - Convert your own videos to MP3 and MP4 online. Upload or use an authorized direct media link.">
+<meta name="robots" content="index, follow">
 
 <style>
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 25px 15px;
-  font-family: Arial, sans-serif;
+  padding: 20px 12px;
   background: #edf1ff;
-  text-align: center;
+  font-family: Arial, sans-serif;
+  color: #222;
 }
 
 .container {
-  max-width: 520px;
+  max-width: 550px;
   margin: 25px auto;
+  padding: 25px 20px;
   background: white;
-  padding: 28px 20px;
-  border-radius: 25px;
-  box-shadow: 0 8px 30px #0001;
+  border-radius: 22px;
+  box-shadow: 0 5px 25px #0001;
+  text-align: center;
 }
 
 h1 {
-  color: #3560e8;
-  font-size: 30px;
+  color: #315fe8;
+  font-size: 29px;
 }
 
-h2 { color: #333; font-size: 19px; }
+.subtitle { color: #666; }
 
-p { color: #666; }
-
-input[type=file] {
+input {
   width: 100%;
-  padding: 15px;
-  border: 2px dashed #3560e8;
-  border-radius: 12px;
-  margin: 15px 0;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #bbb;
+  border-radius: 10px;
+  font-size: 15px;
 }
 
 button {
@@ -47,62 +50,111 @@ button {
   padding: 15px;
   margin: 8px 0;
   border: 0;
-  border-radius: 12px;
-  background: #3560e8;
+  border-radius: 11px;
+  background: #315fe8;
   color: white;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
 }
 
 button:disabled {
-  background: #999;
-  cursor: not-allowed;
+  opacity: .5;
+}
+
+.green { background: #16834b; }
+
+.section {
+  margin-top: 25px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
 }
 
 #status {
-  margin: 15px 0;
-  color: #333;
+  margin: 16px 0;
+  color: #315fe8;
   overflow-wrap: anywhere;
 }
 
 #download {
   display: none;
-  margin: 20px;
-  color: #176b37;
+  color: #16834b;
+  font-weight: bold;
   font-size: 18px;
+  margin: 15px;
 }
 
-small { color: #777; }
+video {
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #111;
+}
+
+small {
+  color: #777;
+  line-height: 1.5;
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <h1>DEVENDRA VIDEO TOOLS</h1>
-<p>अपनी वीडियो अपलोड करें और कन्वर्ट करें</p>
+<p class="subtitle">Online MP3 & MP4 Converter</p>
 
-<h2>Video Upload</h2>
+<div class="section">
+<h3>Video Link Paste करें</h3>
 
-<input type="file" id="fileInput" accept="video/*">
+<input
+type="url"
+id="videoLink"
+placeholder="यहाँ Direct Video URL डालें"
+>
+
+<button id="checkBtn">CHECK VIDEO</button>
+</div>
+
+<div class="section">
+<h3>या अपनी वीडियो Upload करें</h3>
+
+<input
+type="file"
+id="videoFile"
+accept="video/*,audio/*"
+>
+
+</div>
+
+<div class="section">
+<h3>Download Format चुनें</h3>
 
 <button id="mp4Btn" disabled>
-Convert to MP4
+DOWNLOAD MP4
 </button>
 
-<button id="mp3Btn" disabled>
-Convert to MP3
+<button id="mp3Btn" class="green" disabled>
+DOWNLOAD MP3
 </button>
+</div>
 
-<p id="status">पहले अपनी वीडियो चुनें।</p>
+<video id="preview" controls hidden></video>
 
-<a id="download">Download My File</a>
+<p id="status">पहले वीडियो लिंक डालें या फाइल चुनें।</p>
 
-<p><small>केवल अपनी या अनुमति प्राप्त फाइलों का उपयोग करें।</small></p>
+<a id="download">Download File</a>
+
+<small>
+केवल अपनी या अनुमति प्राप्त वीडियो और ऑडियो फाइलों का उपयोग करें।
+सामान्य YouTube, Instagram और Facebook पोस्ट लिंक समर्थित नहीं हैं।
+</small>
 
 </div>
 
 <script type="module">
+
 import { FFmpeg } from
 "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
 
@@ -111,42 +163,101 @@ import { toBlobURL } from
 
 const ffmpeg = new FFmpeg();
 
-const input = document.getElementById("fileInput");
+const linkInput = document.getElementById("videoLink");
+const fileInput = document.getElementById("videoFile");
+const checkBtn = document.getElementById("checkBtn");
 const mp4Btn = document.getElementById("mp4Btn");
 const mp3Btn = document.getElementById("mp3Btn");
+const preview = document.getElementById("preview");
 const status = document.getElementById("status");
 const download = document.getElementById("download");
 
+let sourceFile = null;
 let loaded = false;
-let selectedFile = null;
-let outputURL = null;
+let resultURL = null;
+let previewURL = null;
 
-input.addEventListener("change", () => {
-  selectedFile = input.files[0];
-
-  if (!selectedFile) return;
-
+function setSource(file) {
+  sourceFile = file;
   mp4Btn.disabled = false;
   mp3Btn.disabled = false;
-
   download.style.display = "none";
-  status.textContent = "वीडियो चुनी गई: " + selectedFile.name;
+
+  if (previewURL) URL.revokeObjectURL(previewURL);
+
+  previewURL = URL.createObjectURL(file);
+  preview.src = previewURL;
+  preview.hidden = false;
+
+  status.textContent = "वीडियो तैयार है: " + file.name;
+}
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  if (file) setSource(file);
+});
+
+checkBtn.addEventListener("click", async () => {
+  const url = linkInput.value.trim();
+
+  if (!url.startsWith("https://")) {
+    status.textContent = "कृपया सही HTTPS लिंक डालें।";
+    return;
+  }
+
+  try {
+    checkBtn.disabled = true;
+    status.textContent = "लिंक चेक हो रहा है...";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("वीडियो लिंक उपलब्ध नहीं है।");
+    }
+
+    const type = response.headers.get("content-type") || "";
+
+    if (!type.startsWith("video/") &&
+        !type.startsWith("audio/")) {
+      throw new Error("यह Direct Media File लिंक नहीं है।");
+    }
+
+    const blob = await response.blob();
+
+    const extension = type.includes("audio") ? "audio" : "mp4";
+
+    const file = new File(
+      [blob],
+      "my-video." + extension,
+      {type}
+    );
+
+    setSource(file);
+
+  } catch (error) {
+    status.textContent =
+      "लिंक नहीं खुला। CORS अनुमति या Direct Media URL जरूरी है।";
+  } finally {
+    checkBtn.disabled = false;
+  }
 });
 
 async function loadEngine() {
   if (loaded) return;
 
-  status.textContent = "Converter लोड हो रहा है...";
+  status.textContent = "Converter डाउनलोड हो रहा है...";
 
   const base =
-    "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+  "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
 
   await ffmpeg.load({
     coreURL: await toBlobURL(
-      base + "/ffmpeg-core.js", "text/javascript"
+      base + "/ffmpeg-core.js",
+      "text/javascript"
     ),
     wasmURL: await toBlobURL(
-      base + "/ffmpeg-core.wasm", "application/wasm"
+      base + "/ffmpeg-core.wasm",
+      "application/wasm"
     )
   });
 
@@ -154,10 +265,7 @@ async function loadEngine() {
 }
 
 async function convert(format) {
-  if (!selectedFile) {
-    status.textContent = "पहले वीडियो चुनें।";
-    return;
-  }
+  if (!sourceFile) return;
 
   mp4Btn.disabled = true;
   mp3Btn.disabled = true;
@@ -166,14 +274,14 @@ async function convert(format) {
   try {
     await loadEngine();
 
-    status.textContent = "वीडियो कन्वर्ट हो रही है...";
+    status.textContent = "आपकी फाइल कन्वर्ट हो रही है...";
 
-    const inputName = "input_video";
+    const inputName = "inputfile";
     const outputName = "output." + format;
 
     await ffmpeg.writeFile(
       inputName,
-      new Uint8Array(await selectedFile.arrayBuffer())
+      new Uint8Array(await sourceFile.arrayBuffer())
     );
 
     if (format === "mp4") {
@@ -196,17 +304,21 @@ async function convert(format) {
 
     const data = await ffmpeg.readFile(outputName);
 
-    if (outputURL) URL.revokeObjectURL(outputURL);
+    if (resultURL) URL.revokeObjectURL(resultURL);
 
-    const mime = format === "mp3" ?
-      "audio/mpeg" : "video/mp4";
+    const mime = format === "mp3"
+      ? "audio/mpeg"
+      : "video/mp4";
 
-    const blob = new Blob([data], {type: mime});
-    outputURL = URL.createObjectURL(blob);
+    resultURL = URL.createObjectURL(
+      new Blob([data], {type: mime})
+    );
 
-    download.href = outputURL;
+    download.href = resultURL;
     download.download = "Devendra-Video." + format;
-    download.textContent = "⬇ Download " + format.toUpperCase();
+    download.textContent =
+      "⬇ DOWNLOAD " + format.toUpperCase();
+
     download.style.display = "inline-block";
 
     status.textContent = "आपकी फाइल तैयार है!";
@@ -217,7 +329,7 @@ async function convert(format) {
   } catch (error) {
     console.error(error);
     status.textContent =
-      "Conversion नहीं हो पाई। दोबारा कोशिश करें।";
+      "कन्वर्जन नहीं हुआ। दूसरी फाइल से कोशिश करें।";
   } finally {
     mp4Btn.disabled = false;
     mp3Btn.disabled = false;
