@@ -3,78 +3,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Video Tools</title>
+<title>Devendra Video Tools</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
+  padding: 25px 15px;
   font-family: Arial, sans-serif;
-  background: #eef2ff;
+  background: #edf1ff;
   text-align: center;
-  padding: 30px 15px;
 }
+
 .container {
-  max-width: 500px;
-  margin: auto;
+  max-width: 520px;
+  margin: 25px auto;
   background: white;
-  padding: 25px;
-  border-radius: 18px;
-  box-shadow: 0 4px 20px #0001;
+  padding: 28px 20px;
+  border-radius: 25px;
+  box-shadow: 0 8px 30px #0001;
 }
-h1 { color: #2563eb; }
-input, button {
+
+h1 {
+  color: #3560e8;
+  font-size: 30px;
+}
+
+h2 { color: #333; font-size: 19px; }
+
+p { color: #666; }
+
+input[type=file] {
   width: 100%;
-  box-sizing: border-box;
-  padding: 14px;
-  margin-top: 12px;
-  border-radius: 9px;
-  font-size: 16px;
+  padding: 15px;
+  border: 2px dashed #3560e8;
+  border-radius: 12px;
+  margin: 15px 0;
 }
-input { border: 1px solid #ccc; }
+
 button {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
   border: 0;
-  background: #2563eb;
+  border-radius: 12px;
+  background: #3560e8;
   color: white;
+  font-size: 17px;
   cursor: pointer;
 }
-video {
-  width: 100%;
-  margin-top: 15px;
+
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
 }
-.note { color: #64748b; font-size: 13px; }
+
+#status {
+  margin: 15px 0;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+
+#download {
+  display: none;
+  margin: 20px;
+  color: #176b37;
+  font-size: 18px;
+}
+
+small { color: #777; }
 </style>
 </head>
+
 <body>
 <div class="container">
-  <h1>VIDEO TOOLS</h1>
-  <p>अपने वीडियो का लिंक डालें</p>
-  <input type="url" id="videoLink"
-  placeholder="वीडियो का सीधा लिंक डालें">
-  <button onclick="showVideo()">Check Video</button>
-  <div id="result"></div>
-  <p class="note">
-    केवल अपने या अनुमति प्राप्त वीडियो इस्तेमाल करें।
-  </p>
+
+<h1>DEVENDRA VIDEO TOOLS</h1>
+<p>अपनी वीडियो अपलोड करें और कन्वर्ट करें</p>
+
+<h2>Video Upload</h2>
+
+<input type="file" id="fileInput" accept="video/*">
+
+<button id="mp4Btn" disabled>
+Convert to MP4
+</button>
+
+<button id="mp3Btn" disabled>
+Convert to MP3
+</button>
+
+<p id="status">पहले अपनी वीडियो चुनें।</p>
+
+<a id="download">Download My File</a>
+
+<p><small>केवल अपनी या अनुमति प्राप्त फाइलों का उपयोग करें।</small></p>
+
 </div>
 
-<script>
-function showVideo() {
-  const link = document.getElementById("videoLink").value.trim();
-  const result = document.getElementById("result");
+<script type="module">
+import { FFmpeg } from
+"https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
 
-  if (!link.startsWith("https://")) {
-    result.textContent = "कृपया सही HTTPS लिंक डालें।";
+import { toBlobURL } from
+"https://unpkg.com/@ffmpeg/util@0.12.2/dist/esm/index.js";
+
+const ffmpeg = new FFmpeg();
+
+const input = document.getElementById("fileInput");
+const mp4Btn = document.getElementById("mp4Btn");
+const mp3Btn = document.getElementById("mp3Btn");
+const status = document.getElementById("status");
+const download = document.getElementById("download");
+
+let loaded = false;
+let selectedFile = null;
+let outputURL = null;
+
+input.addEventListener("change", () => {
+  selectedFile = input.files[0];
+
+  if (!selectedFile) return;
+
+  mp4Btn.disabled = false;
+  mp3Btn.disabled = false;
+
+  download.style.display = "none";
+  status.textContent = "वीडियो चुनी गई: " + selectedFile.name;
+});
+
+async function loadEngine() {
+  if (loaded) return;
+
+  status.textContent = "Converter लोड हो रहा है...";
+
+  const base =
+    "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+
+  await ffmpeg.load({
+    coreURL: await toBlobURL(
+      base + "/ffmpeg-core.js", "text/javascript"
+    ),
+    wasmURL: await toBlobURL(
+      base + "/ffmpeg-core.wasm", "application/wasm"
+    )
+  });
+
+  loaded = true;
+}
+
+async function convert(format) {
+  if (!selectedFile) {
+    status.textContent = "पहले वीडियो चुनें।";
     return;
   }
 
-  result.innerHTML = "";
+  mp4Btn.disabled = true;
+  mp3Btn.disabled = true;
+  download.style.display = "none";
 
-  const video = document.createElement("video");
-  video.controls = true;
-  video.src = link;
+  try {
+    await loadEngine();
 
-  const download = document.createElement("a");
-  download.href = link;
-  download.download = "my-video";
-  download.textContent = "Download My Video";
-  download.style.display = "block";
-  dow
+    status.textContent = "वीडियो कन्वर्ट हो रही है...";
+
+    const inputName = "input_video";
+    const outputName = "output." + format;
+
+    await ffmpeg.writeFile(
+      inputName,
+      new Uint8Array(await selectedFile.arrayBuffer())
+    );
+
+    if (format === "mp4") {
+      await ffmpeg.exec([
+        "-i", inputName,
+        "-c:v", "libx264",
+        "-c:a", "aac",
+        "-movflags", "+faststart",
+        outputName
+      ]);
+    } else {
+      await ffmpeg.exec([
+        "-i", inputName,
+        "-vn",
+        "-codec:a", "libmp3lame",
+        "-q:a", "2",
+        outputName
+      ]);
+    }
+
+    const data = await ffmpeg.readFile(outputName);
+
+    if (outputURL) URL.revokeObjectURL(outputURL);
+
+    const mime = format === "mp3" ?
+      "audio/mpeg" : "video/mp4";
+
+    const blob = new Blob([data], {type: mime});
+    outputURL = URL.createObjectURL(blob);
+
+    download.href = outputURL;
+    download.download = "Devendra-Video." + format;
+    download.textContent = "⬇ Download " + format.toUpperCase();
+    download.style.display = "inline-block";
+
+    status.textContent = "आपकी फाइल तैयार है!";
+
+    await ffmpeg.deleteFile(inputName);
+    await ffmpeg.deleteFile(outputName);
+
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "Conversion नहीं हो पाई। दोबारा कोशिश करें।";
+  } finally {
+    mp4Btn.disabled = false;
+    mp3Btn.disabled = false;
+  }
+}
+
+mp4Btn.addEventListener("click", () => convert("mp4"));
+mp3Btn.addEventListener("click", () => convert("mp3"));
+
+</script>
+</body>
+</html>
