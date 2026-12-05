@@ -2,300 +2,185 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Devendra Video Tools - MP3 Converter</title>
-<meta name="description" content="Convert your own video and audio files to MP3 online for free with Devendra Video Tools.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devendra Audio Downloader</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
  font-family:Arial,sans-serif;
- background:#f2f5fb;
- color:#172033;
+ background:#101827;
+ color:white;
 }
 header{
- background:#101b36;
- color:white;
+ background:#172c50;
+ padding:25px;
  text-align:center;
- padding:25px 12px;
-}
-header h1{margin:0;font-size:27px}
-header p{color:#cbd5e1}
-nav{
- background:#fff;
- padding:15px;
- text-align:center;
- box-shadow:0 2px 8px #ddd;
-}
-nav a{
- color:#172033;
- text-decoration:none;
- margin:0 10px;
- font-weight:bold;
 }
 .container{
- max-width:700px;
+ max-width:650px;
  margin:35px auto;
  padding:15px;
 }
 .card{
- background:white;
- border-radius:18px;
+ background:#1e293b;
  padding:25px;
- box-shadow:0 5px 25px #dce2ee;
+ border-radius:18px;
  text-align:center;
 }
-.card h2{color:#18294c}
-.upload{
- border:2px dashed #6579ad;
- border-radius:15px;
- padding:35px 15px;
- margin:20px 0;
- background:#f8faff;
+input{
+ width:100%;
+ padding:15px;
+ border:1px solid #64748b;
+ border-radius:9px;
+ margin:15px 0;
+ font-size:15px;
 }
-input[type=file]{max-width:100%;margin-top:15px}
 button{
- background:#2458d3;
+ background:#2563eb;
  color:white;
+ padding:14px 22px;
  border:0;
- padding:14px 25px;
  border-radius:9px;
  font-size:16px;
  cursor:pointer;
  margin:8px;
 }
-button:disabled{opacity:.5;cursor:not-allowed}
-#download{
- background:#16834c;
- display:none;
-}
-#status{
- margin:18px 0;
- font-weight:bold;
- overflow-wrap:anywhere;
-}
-.progress{
- width:100%;
- height:12px;
- background:#e1e6ef;
- border-radius:20px;
- overflow:hidden;
- margin:15px 0;
-}
-#bar{
- width:0%;
- height:100%;
- background:#2458d3;
- transition:width .3s;
-}
-.note{
- background:#fff7df;
- padding:14px;
+#download{background:#16a34a;display:none}
+audio{width:100%;margin-top:20px}
+#status{color:#93c5fd;margin:15px}
+.info{
+ background:#26364f;
+ padding:15px;
  border-radius:10px;
- font-size:14px;
- line-height:1.6;
  text-align:left;
+ line-height:1.6;
  margin-top:20px;
-}
-footer{
- text-align:center;
- padding:25px;
- color:#667085;
 }
 </style>
 </head>
 <body>
 
 <header>
-<h1>🎵 Devendra Video Tools</h1>
-<p>Free Online MP3 Converter</p>
+<h1>🎵 Devendra Audio Tools</h1>
+<p>Online Audio Player & Downloader</p>
 </header>
 
-<nav>
-<a href="#home">Home</a>
-<a href="#converter">MP3 Converter</a>
-<a href="#about">About</a>
-</nav>
+<div class="container">
+<div class="card">
 
-<div class="container" id="home">
-<div class="card" id="converter">
+<h2>Audio Link Downloader</h2>
+<p>अपना सीधा ऑडियो फाइल लिंक यहाँ पेस्ट करें।</p>
 
-<h2>MP3 Audio Converter</h2>
-<p>अपनी वीडियो या ऑडियो फाइल को MP3 में बदलें।</p>
-
-<div class="upload">
-<h3>📁 अपनी फाइल चुनें</h3>
-<p>वीडियो या ऑडियो अपलोड करें</p>
 <input
- type="file"
- id="fileInput"
- accept="video/*,audio/*">
+ type="url"
+ id="audioLink"
+ placeholder="https://example.com/audio.mp3">
+
+<button id="getAudio">Get Audio</button>
+
+<p id="status">ऑडियो लिंक पेस्ट करें।</p>
+
+<audio id="player" controls style="display:none"></audio>
+
+<br>
+
+<button id="download" style="display:none">
+⬇ Download Audio
+</button>
+
+<div class="info">
+<b>कैसे इस्तेमाल करें?</b><br>
+1. सीधे ऑडियो फाइल का लिंक डालें।<br>
+2. Get Audio दबाएँ।<br>
+3. ऑडियो प्ले करके सुनें।<br>
+4. Download Audio दबाएँ।<br><br>
+केवल अपनी या डाउनलोड की अनुमति वाली ऑडियो फाइलें इस्तेमाल करें।
 </div>
 
-<button id="convert">Convert to MP3</button>
-
-<div class="progress">
-<div id="bar"></div>
-</div>
-
-<div id="status">अपनी फाइल चुनकर कन्वर्ट करें।</div>
-
-<button id="download">⬇ Download MP3</button>
-
-<div class="note">
-<strong>जरूरी जानकारी:</strong><br>
-1. अपनी या अनुमति प्राप्त फाइल ही इस्तेमाल करें।<br>
-2. फाइल आपके ब्राउज़र में प्रोसेस होगी।<br>
-3. बड़ी फाइलों के लिए ज्यादा RAM और समय लग सकता है।<br>
-4. MP3 डाउनलोड आपके फोन या कंप्यूटर में सेव होगा।
-</div>
-
-</div>
-
-<div class="card" id="about" style="margin-top:25px">
-<h2>About Us</h2>
-<p>Devendra Video Tools एक ऑनलाइन मीडिया कन्वर्टर वेबसाइट है।</p>
-<p>हमारा उद्देश्य अपनी मीडिया फाइलों को आसानी से कन्वर्ट करने की सुविधा देना है।</p>
 </div>
 </div>
 
-<footer>
-© 2026 Devendra Video Tools
-</footer>
+<script>
+const linkInput=document.getElementById('audioLink');
+const getAudio=document.getElementById('getAudio');
+const player=document.getElementById('player');
+const download=document.getElementById('download');
+const status=document.getElementById('status');
 
-<script type="module">
-import { FFmpeg } from
-'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+let audioBlob=null;
+let audioURL=null;
 
-import { fetchFile, toBlobURL } from
-'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+getAudio.addEventListener('click',async()=>{
 
-const input = document.getElementById('fileInput');
-const convert = document.getElementById('convert');
-const download = document.getElementById('download');
-const status = document.getElementById('status');
-const bar = document.getElementById('bar');
+ const url=linkInput.value.trim();
 
-let ffmpeg;
-let ready = false;
-let resultUrl = null;
-
-async function loadEngine(){
- if(ready) return;
-
- status.textContent = 'MP3 Converter लोड हो रहा है...';
- convert.disabled = true;
-
- ffmpeg = new FFmpeg();
-
- ffmpeg.on('progress', ({progress}) => {
-   if(Number.isFinite(progress)){
-     bar.style.width =
-       Math.round(progress * 100) + '%';
-   }
- });
-
- const base =
- 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-
- await ffmpeg.load({
-   coreURL: await toBlobURL(
-     base + '/ffmpeg-core.js','text/javascript'
-   ),
-   wasmURL: await toBlobURL(
-     base + '/ffmpeg-core.wasm','application/wasm'
-   )
- });
-
- ready = true;
- convert.disabled = false;
-}
-
-convert.addEventListener('click', async () => {
- const file = input.files[0];
-
- if(!file){
-   status.textContent = 'पहले अपनी फाइल चुनें।';
-   return;
+ if(!url){
+  status.textContent='पहले ऑडियो लिंक डालें।';
+  return;
  }
-
- if(file.size > 100 * 1024 * 1024){
-   status.textContent = 'फाइल 100 MB से छोटी चुनें।';
-   return;
- }
-
- convert.disabled = true;
- download.style.display = 'none';
- bar.style.width = '0%';
 
  try{
-   status.textContent = 'Converter तैयार हो रहा है...';
-   await loadEngine();
+  const parsed=new URL(url);
 
-   const extension =
-     (file.name.split('.').pop() || 'bin')
-     .toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(parsed.protocol!=='https:' &&
+     parsed.protocol!=='http:'){
+   throw new Error('Invalid URL');
+  }
 
-   const inputName = 'input.' + extension;
-   const outputName = 'devendra-audio.mp3';
+  getAudio.disabled=true;
+  download.style.display='none';
+  player.style.display='none';
+  status.textContent='ऑडियो लोड हो रहा है...';
 
-   status.textContent = 'फाइल अपलोड हो रही है...';
+  const response=await fetch(parsed.href);
 
-   await ffmpeg.writeFile(
-     inputName,
-     await fetchFile(file)
-   );
+  if(!response.ok){
+   throw new Error('File unavailable');
+  }
 
-   status.textContent = 'MP3 बनाया जा रहा है...';
+  const type=response.headers.get('content-type')||'';
 
-   const exitCode = await ffmpeg.exec([
-     '-i', inputName,
-     '-vn',
-     '-codec:a', 'libmp3lame',
-     '-q:a', '2',
-     outputName
-   ]);
+  if(!type.toLowerCase().startsWith('audio/')){
+   throw new Error('Direct audio file required');
+  }
 
-   if(exitCode !== 0){
-     throw new Error('फाइल कन्वर्ट नहीं हो पाई।');
-   }
+  audioBlob=await response.blob();
 
-   const data = await ffmpeg.readFile(outputName);
+  if(!audioBlob.size){
+   throw new Error('Empty audio file');
+  }
 
-   if(!data || !data.length){
-     throw new Error('MP3 फाइल तैयार नहीं हुई।');
-   }
+  if(audioURL)URL.revokeObjectURL(audioURL);
 
-   const blob = new Blob([data], {
-     type:'audio/mpeg'
-   });
+  audioURL=URL.createObjectURL(audioBlob);
 
-   if(resultUrl) URL.revokeObjectURL(resultUrl);
-   resultUrl = URL.createObjectURL(blob);
+  player.src=audioURL;
+  player.style.display='block';
 
-   download.onclick = () => {
-     const a = document.createElement('a');
-     a.href = resultUrl;
-     a.download = 'Devendra-Audio.mp3';
-     a.click();
-   };
+  download.style.display='inline-block';
 
-   download.style.display = 'inline-block';
-   status.textContent = 'आपकी MP3 फाइल तैयार है!';
-   bar.style.width = '100%';
+  download.onclick=()=>{
+   const a=document.createElement('a');
+   a.href=audioURL;
+   a.download='Devendra-Audio.'+
+    (type.includes('mpeg')?'mp3':'audio');
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+  };
 
-   await ffmpeg.deleteFile(inputName);
-   await ffmpeg.deleteFile(outputName);
+  status.textContent='ऑडियो तैयार है! अब सुनें और डाउनलोड करें।';
 
  }catch(error){
-   console.error(error);
-   status.textContent =
-     'कन्वर्जन नहीं हुआ। फाइल या ब्राउज़र सपोर्ट जाँचें।';
+  status.textContent=
+   'लिंक नहीं खुला। सीधा ऑडियो लिंक इस्तेमाल करें और CORS अनुमति जाँचें।';
+  console.error(error);
  }finally{
-   convert.disabled = false;
+  getAudio.disabled=false;
  }
 });
-
 </script>
+
 </body>
 </html>
